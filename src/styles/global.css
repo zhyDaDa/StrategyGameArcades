@@ -139,6 +139,18 @@
     --sidebar-ring: var(--color-primary);
 }
 
+/*
+ * 卡牌语义色：牌面跟随主题，牌背在两种主题下都保持深色墨绿，
+ * 保证牌面 / 牌背的明度差足够明显。选中色复用全站暖强调色。
+ */
+:root {
+    --card-face: var(--bg-secondary);
+    --card-face-edge: color-mix(in srgb, var(--text-primary) 24%, transparent);
+    --card-back: #343a32;
+    --card-back-ink: #e8e2d4;
+    --card-select: var(--color-primary);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

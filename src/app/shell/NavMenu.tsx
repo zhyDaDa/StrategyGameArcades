@@ -1,4 +1,4 @@
-import { Ellipsis, Settings } from 'lucide-react'
+import { Ellipsis, Layers, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,6 +20,10 @@ export function NavMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
+        <DropdownMenuItem onSelect={() => navigate(ROUTE_PATHS.labCards)}>
+          <Layers />
+          卡牌实验室
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate(ROUTE_PATHS.settings)}>
           <Settings />
           设置

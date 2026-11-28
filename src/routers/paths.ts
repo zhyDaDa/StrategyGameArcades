@@ -1,5 +1,5 @@
 /** 站内路径的唯一来源：链接、跳转与路由注册都从这里取值。 */
-export const ROUTE_IDS = ['home', 'gameConfig', 'game', 'settings', 'notFound'] as const
+export const ROUTE_IDS = ['home', 'gameConfig', 'game', 'settings', 'labCards', 'notFound'] as const
 
 export type RouteId = (typeof ROUTE_IDS)[number]
 
@@ -12,6 +12,7 @@ export const ROUTE_PATHS: Record<RouteId, string> = {
   gameConfig: '/config/:gameId',
   game: '/games/:gameId',
   settings: '/settings',
+  labCards: '/lab/cards',
   notFound: '*',
 }
 

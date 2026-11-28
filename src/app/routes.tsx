@@ -39,6 +39,14 @@ export const ROUTES: readonly RouteDefinition[] = [
     },
   },
   {
+    id: 'labCards',
+    pattern: ROUTE_PATHS.labCards,
+    load: async () => {
+      const { CardLabPage } = await import('./pages/CardLabPage')
+      return { Page: CardLabPage }
+    },
+  },
+  {
     id: 'notFound',
     pattern: ROUTE_PATHS.notFound,
     load: async () => {

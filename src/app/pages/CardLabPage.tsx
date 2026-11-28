@@ -1,0 +1,293 @@
+import { useCallback, useState } from 'react'
+import {
+  CardDragArea,
+  PlayingCard,
+  PlayingCardSlot,
+  type CardDropEvent,
+  type CardFace,
+} from '@/components/game/PlayingCard'
+import { Button } from '@/components/ui/button'
+import {
+  DEAL_HAND,
+  GEM_SAMPLE,
+  HEART_SAMPLE,
+  POKER_SAMPLE,
+  UNO_SAMPLE,
+} from './card-lab/card-lab-faces'
+
+const SLOT_IDS = ['battle', 'discard'] as const
+
+type LabSlotId = (typeof SLOT_IDS)[number]
+
+interface LabCard {
+  readonly id: string
+  readonly face: CardFace
+}
+
+const LAB_CARDS: readonly LabCard[] = [
+  { id: 'poker-spade', face: POKER_SAMPLE },
+  { id: 'poker-heart', face: HEART_SAMPLE },
+  { id: 'uno-red-7', face: UNO_SAMPLE },
+  { id: 'gem-sapphire', face: GEM_SAMPLE },
+]
+
+const HAND_CARDS: readonly LabCard[] = LAB_CARDS.filter((card) =>
+  ['poker-spade', 'uno-red-7', 'gem-sapphire'].includes(card.id),
+)
+
+const SLOT_META: Record<
+  LabSlotId,
+  { readonly label: string; readonly accepts: (cardId: string) => boolean }
+> = {
+  battle: {
+    label: '出战区 · 不接受宝石牌',
+    accepts: (cardId) => cardId !== 'gem-sapphire',
+  },
+  discard: {
+    label: '弃牌区 · 接受任意牌',
+    accepts: () => true,
+  },
+}
+
+const FAN_CLASS = [
+  '-translate-y-1 -rotate-6',
+  '-rotate-3',
+  '-translate-y-3',
+  'rotate-3',
+  '-translate-y-1 rotate-6',
+] as const
+
+function isLabSlotId(value: string): value is LabSlotId {
+  return (SLOT_IDS as readonly string[]).includes(value)
+}
+
+function findCard(cardId: string | null): LabCard | null {
+  if (cardId === null) {
+    return null
+  }
+
+  return HAND_CARDS.find((card) => card.id === cardId) ?? null
+}
+
+export function CardLabPage() {
+  const [faceUp, setFaceUp] = useState(true)
+  const [selectedId, setSelectedId] = useState<string | null>('uno-red-7')
+  const [placement, setPlacement] = useState<Record<LabSlotId, string | null>>({
+    battle: null,
+    discard: null,
+  })
+  const [lastDrop, setLastDrop] = useState<string | null>(null)
+  const [dealKey, setDealKey] = useState(0)
+
+  const handleSelect = (cardId: string, next: boolean) => {
+    setSelectedId(next ? cardId : null)
+  }
+
+  const handleDrop = useCallback(({ cardId, slotId }: CardDropEvent) => {
+    if (!isLabSlotId(slotId)) {
+      return
+    }
+
+    setPlacement((current) => {
+      const next: Record<LabSlotId, string | null> = {
+        battle: current.battle,
+        discard: current.discard,
+      }
+
+      for (const id of SLOT_IDS) {
+        if (next[id] === cardId) {
+          next[id] = null
+        }
+      }
+
+      next[slotId] = cardId
+      return next
+    })
+    setLastDrop(`${findCard(cardId)?.face.title ?? cardId} → ${SLOT_META[slotId].label}`)
+  }, [])
+
+  const resetPlacement = () => {
+    setPlacement({ battle: null, discard: null })
+    setLastDrop(null)
+  }
+
+  const placedIds = new Set(
+    SLOT_IDS.map((slotId) => placement[slotId]).filter(
+      (cardId): cardId is string => cardId !== null,
+    ),
+  )
+  const handCards = HAND_CARDS.filter((card) => !placedIds.has(card.id))
+  const hasPlacement = SLOT_IDS.some((slotId) => placement[slotId] !== null)
+
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-6 py-12">
+      <header className="flex flex-col gap-3 border-b pb-8">
+        <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground">
+          CARD LAB / 卡牌实验室
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">通用卡牌组件</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          牌面、牌背、翻面、选中抬起、悬停 / 长按放大、发牌入场与拖放槽位。
+          配色只使用全站四色与墨色，动效曲线来自公共 Motion token。
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-5">
+        <SectionHeader
+          eyebrow="FACES / 牌面"
+          title="角标、双角标与信息式排版"
+          description="扑克与 UNO 使用角标式牌面；左上分数、顶部色标、中央图案、右下费用的信息式牌面用于更复杂的桌游卡。"
+        />
+        <div className="flex flex-wrap items-start justify-center gap-8 rounded-xl border bg-card p-8">
+          {LAB_CARDS.map((card) => (
+            <div key={card.id} className="flex flex-col items-center gap-3">
+              <PlayingCard
+                id={`preview-${card.id}`}
+                face={card.face}
+                size="lg"
+                faceUp={faceUp}
+                onFlip={setFaceUp}
+                flippable
+                inspectable
+                selected={selectedId === card.id}
+                onSelect={(next) => handleSelect(card.id, next)}
+              />
+              <span className="text-xs text-muted-foreground">{card.face.title}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          点击选中（四周角标 + 抬起），双击翻面，鼠标悬停约半秒放大查看。
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <SectionHeader
+          eyebrow="DRAG / 拖放"
+          title="把手牌拖进槽位"
+          description="拖动时牌会抬起并轻微倾斜；槽位只对接受的牌亮起实线边框与暖色底。宝石牌不能进入出战区。"
+        />
+        <CardDragArea onDrop={handleDrop} className="flex flex-col gap-8 rounded-xl border bg-card p-8">
+          <div className="flex min-h-44 flex-wrap items-end justify-center gap-6">
+            {handCards.length === 0 ? (
+              <p className="self-center text-sm text-muted-foreground">手牌已全部放入槽位。</p>
+            ) : (
+              handCards.map((card) => (
+                <PlayingCard
+                  key={card.id}
+                  id={card.id}
+                  layoutId={card.id}
+                  face={card.face}
+                  size="md"
+                  faceUp={faceUp}
+                  onFlip={setFaceUp}
+                  flippable
+                  inspectable
+                  draggable
+                  selected={selectedId === card.id}
+                  onSelect={(next) => handleSelect(card.id, next)}
+                />
+              ))
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            {SLOT_IDS.map((slotId) => {
+              const placedCard = findCard(placement[slotId])
+
+              return (
+                <PlayingCardSlot
+                  key={slotId}
+                  id={slotId}
+                  label={SLOT_META[slotId].label}
+                  accepts={SLOT_META[slotId].accepts}
+                  className="h-48 w-36"
+                >
+                  {placedCard === null ? null : (
+                    <PlayingCard
+                      id={placedCard.id}
+                      layoutId={placedCard.id}
+                      face={placedCard.face}
+                      size="md"
+                      faceUp={faceUp}
+                      onFlip={setFaceUp}
+                      flippable
+                      inspectable
+                      selected={selectedId === placedCard.id}
+                      onSelect={(next) => handleSelect(placedCard.id, next)}
+                    />
+                  )}
+                </PlayingCardSlot>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+            <p className="text-xs text-muted-foreground">
+              {lastDrop ?? '尚未落牌。把一张手牌拖到槽位试试。'}
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setFaceUp((value) => !value)}>
+                {faceUp ? '全部翻到牌背' : '全部翻到牌面'}
+              </Button>
+              <Button variant="ghost" onClick={resetPlacement} disabled={!hasPlacement}>
+                收回全部卡牌
+              </Button>
+            </div>
+          </div>
+        </CardDragArea>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <SectionHeader
+          eyebrow="DEAL / 发牌"
+          title="从牌堆滑入手中"
+          description="发牌使用先快后慢、末段急停的曲线，并按张数逐张错开；每张牌从同一牌堆位置弹出。"
+        />
+        <div className="flex flex-col gap-6 rounded-xl border bg-card p-8">
+          <div className="flex min-h-48 items-end justify-center">
+            <div className="flex -space-x-6">
+              {DEAL_HAND.map((face, index) => (
+                <div
+                  key={`${dealKey}-${index}`}
+                  className={`relative transition-transform hover:z-20 ${FAN_CLASS[index]}`}
+                >
+                  <PlayingCard
+                    id={`deal-${dealKey}-${index}`}
+                    face={face}
+                    size="md"
+                    defaultFaceUp
+                    dealFrom={{ x: 180, y: 140, rotate: 8 }}
+                    dealDelay={index * 0.06}
+                    inspectable
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex justify-center">
+            <Button variant="outline" onClick={() => setDealKey((key) => key + 1)}>
+              重新发牌
+            </Button>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+interface SectionHeaderProps {
+  readonly eyebrow: string
+  readonly title: string
+  readonly description: string
+}
+
+function SectionHeader({ eyebrow, title, description }: SectionHeaderProps) {
+  return (
+    <header className="flex flex-col gap-1">
+      <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
+      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+    </header>
+  )
+}

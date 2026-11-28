@@ -27,6 +27,8 @@ function resolveTitle(match: RouteMatch): string {
     }
     case 'settings':
       return '设置'
+    case 'labCards':
+      return '卡牌实验室'
     case 'notFound':
       return '页面不存在'
   }
