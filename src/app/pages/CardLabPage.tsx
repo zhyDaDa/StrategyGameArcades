@@ -8,6 +8,8 @@ import {
   type CardFace,
 } from '@/components/game/PlayingCard'
 import { Button } from '@/components/ui/button'
+import { CardShowcaseRow } from './card-lab/CardShowcaseRow'
+import { CARD_SHOWCASE } from './card-lab/card-lab-showcase'
 import {
   DEAL_HAND,
   GEM_SAPPHIRE,
@@ -139,37 +141,23 @@ export function CardLabPage() {
         <h1 className="text-3xl font-semibold tracking-tight">通用卡牌组件</h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           牌面、牌背、翻面、选中抬起、悬停 / 长按放大、发牌入场与拖放槽位。
-          配色只使用全站四色与墨色，动效曲线来自公共 Motion token。
+          配色来自全站主色、玩家四色与牌面材质色，动效曲线来自公共 Motion token。
         </p>
       </header>
 
       <section className="flex flex-col gap-5">
         <SectionHeader
-          eyebrow="FACES / 牌面"
-          title="角标、满版色块与宝石徽记"
-          description="扑克使用角标式牌面；UNO 用满版色块、对角白弧与中央纺锤；宝石牌整面染色，只保留白色分数与中央徽记。特殊牌不画内衬线。"
+          eyebrow="PATTERNS / 牌面范式"
+          title="十二种互不相同的牌面"
+          description="第一行是产品标志牌，复用方格大战的红 / 蓝 / 绿 / 黄与圆 / 叉 / 三角 / 菱形。其余每行一种范式：扑克靠角标，UNO 靠色块，宝石靠扁平几何切面，塔罗靠拱窗，票据靠票根，蓝图靠制图线稿。"
         />
-        <div className="flex flex-wrap items-start justify-center gap-8 rounded-xl border bg-card p-8">
-          {LAB_CARDS.map((card) => (
-            <div key={card.id} className="flex flex-col items-center gap-3">
-              <PlayingCard
-                id={`preview-${card.id}`}
-                face={card.face}
-                backLevel={card.backLevel}
-                size="lg"
-                faceUp={faceUp}
-                onFlip={setFaceUp}
-                flippable
-                inspectable
-                selected={selectedId === card.id}
-                onSelect={(next) => handleSelect(card.id, next)}
-              />
-              <span className="text-xs text-muted-foreground">{card.face.title}</span>
-            </div>
+        <div className="flex flex-col rounded-xl border bg-card px-6 py-4 sm:px-8">
+          {CARD_SHOWCASE.map((row) => (
+            <CardShowcaseRow key={row.id} row={row} />
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          点击选中（四周角标 + 抬起），双击翻面，鼠标悬停约半秒放大查看。
+          悬停任意一张牌可放大查看细节；所有牌面共用同一套翻面、选中与拖放交互。
         </p>
       </section>
 

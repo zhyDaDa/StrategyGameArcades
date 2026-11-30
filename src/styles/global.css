@@ -156,6 +156,47 @@
     --card-gem-mid: #4f6f88;
     --card-gem-light: #7ea2bf;
     --card-gem-pale: #bdd4e4;
+
+    /* 特殊牌面的材质色：塔罗纸、车票纸、蓝图、石刻与邮票都不随主题变化。 */
+    --card-tarot-paper: #eee4cd;
+    --card-ticket-paper: #f1e5cd;
+    --card-ticket-ink: #4a3d2c;
+    --card-creature-sigil: #ded2b8;
+    --card-blueprint: #24405c;
+    --card-blueprint-line: #d6e6f3;
+    --card-rune-stone: #1f211e;
+    --card-rune-gold: #c9ab6d;
+    --card-stamp-paper: #f3ead8;
+    --card-stamp-ink: #5b4c3a;
+}
+
+/* 宝石切面配色：由牌面自身的 data-gem 切换，与站点主题无关。 */
+[data-gem='sapphire'] {
+    --card-gem-deep: #2f4f6b;
+    --card-gem-mid: #4f6f88;
+    --card-gem-light: #7ea2bf;
+    --card-gem-pale: #bdd4e4;
+}
+
+[data-gem='emerald'] {
+    --card-gem-deep: #23553f;
+    --card-gem-mid: #377a5b;
+    --card-gem-light: #74b394;
+    --card-gem-pale: #c2e3d4;
+}
+
+[data-gem='ruby'] {
+    --card-gem-deep: #6a2530;
+    --card-gem-mid: #9c3d48;
+    --card-gem-light: #cc7a82;
+    --card-gem-pale: #efd0d3;
+}
+
+[data-gem='amber'] {
+    --card-gem-deep: #7a4b18;
+    --card-gem-mid: #a8722a;
+    --card-gem-light: #d9a24e;
+    --card-gem-pale: #f3dcb0;
 }
 
 @layer base {

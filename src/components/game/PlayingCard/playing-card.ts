@@ -1,6 +1,20 @@
 import type { ReactNode } from 'react'
+import type { PlayerSeat } from '@/presentation/player-seats/player-seats'
 
-export const CARD_FACE_LAYOUTS = ['corner', 'rich', 'uno', 'gem'] as const
+export const CARD_FACE_LAYOUTS = [
+  'brand',
+  'corner',
+  'uno',
+  'gem',
+  'tarot',
+  'poster',
+  'ticket',
+  'creature',
+  'landscape',
+  'blueprint',
+  'rune',
+  'stamp',
+] as const
 
 export type CardFaceLayout = (typeof CARD_FACE_LAYOUTS)[number]
 
@@ -43,30 +57,30 @@ export interface CardCornerFace {
   readonly tone?: CardTone
 }
 
-export interface CardCostEntry {
-  readonly label: string
-  readonly tone: CardTone
+/** 产品标志牌：满版玩家色 + 中央极粗纸白符号，颜色与符号来自统一玩家视觉语言。 */
+export interface CardBrandFace {
+  readonly layout: 'brand'
+  readonly seat: PlayerSeat
+  readonly title?: string
 }
 
-/** 信息式牌面：左上分数、顶部色标、中央图案、右下费用的桌游卡。 */
-export interface CardRichFace {
-  readonly layout: 'rich'
-  readonly title: string
-  readonly subtitle?: string
-  readonly score?: string
-  readonly tone?: CardTone
-  readonly art?: ReactNode
-  readonly artTone?: CardTone
-  readonly cost?: readonly CardCostEntry[]
-}
-
-/** UNO 式牌面：满版色块、左上 / 右下白色弧面、中央纺锤。 */
+/** UNO 式牌面：满版色块、左上 / 右下白色弧面，中央为斜向白椭圆。 */
 export interface CardUnoFace {
   readonly layout: 'uno'
   readonly value: string
   readonly tone?: CardTone
   readonly title?: string
 }
+
+/** 宝石材质：只决定切面配色，与站点主题无关。 */
+export const CARD_GEM_PALETTES = ['sapphire', 'emerald', 'ruby', 'amber'] as const
+
+export type CardGemPalette = (typeof CARD_GEM_PALETTES)[number]
+
+/** 宝石切工：决定徽记的几何形状。 */
+export const CARD_GEM_CUTS = ['brilliant', 'emerald', 'round', 'marquise'] as const
+
+export type CardGemCut = (typeof CARD_GEM_CUTS)[number]
 
 /** 宝石牌面：整面染色、中央宝石徽记、左上分数。 */
 export interface CardGemFace {
@@ -75,9 +89,122 @@ export interface CardGemFace {
   readonly score?: string
   readonly tone?: CardTone
   readonly emblem?: ReactNode
+  readonly palette?: CardGemPalette
+  readonly cut?: CardGemCut
 }
 
-export type CardFace = CardCornerFace | CardRichFace | CardUnoFace | CardGemFace
+/** 塔罗式牌面：罗马数字、拱窗、底部牌名；拱窗图案由调用方提供，组件不自绘象征图形。 */
+export interface CardTarotFace {
+  readonly layout: 'tarot'
+  readonly numeral: string
+  readonly title: string
+  readonly keyword?: string
+  readonly art?: ReactNode
+  readonly tone?: CardTone
+}
+
+/** 编辑海报式牌面：低透明度白衬底托住超大标题，巨型字符压在画面底部。 */
+export interface CardPosterFace {
+  readonly layout: 'poster'
+  readonly glyph: string
+  readonly title: string
+  readonly index?: string
+  readonly caption?: string
+  readonly tone?: CardTone
+}
+
+/** 票据式牌面：票根、虚线路签、座号与条码。 */
+export interface CardTicketFace {
+  readonly layout: 'ticket'
+  readonly title: string
+  readonly route: string
+  readonly code: string
+  readonly date?: string
+  readonly seat?: string
+  readonly gate?: string
+  readonly tone?: CardTone
+}
+
+/** 生物式牌面：斜置名牌、画窗、攻防数值；画窗图案由调用方提供。 */
+export interface CardCreatureFace {
+  readonly layout: 'creature'
+  readonly title: string
+  readonly subtitle?: string
+  readonly attack: string
+  readonly defense: string
+  readonly art?: ReactNode
+  readonly tone?: CardTone
+}
+
+/** 地点牌面的天光时段。 */
+export const CARD_LANDSCAPES = ['dawn', 'noon', 'dusk', 'night'] as const
+
+export type CardLandscapeScene = (typeof CARD_LANDSCAPES)[number]
+
+/** 地点式牌面：整面风景、地平线、底部说明带。 */
+export interface CardLandscapeFace {
+  readonly layout: 'landscape'
+  readonly title: string
+  readonly subtitle?: string
+  readonly scene?: CardLandscapeScene
+  readonly tone?: CardTone
+}
+
+/** 蓝图牌面的技术图。 */
+export const CARD_BLUEPRINT_DIAGRAMS = ['engine', 'bridge', 'satellite', 'tower'] as const
+
+export type CardBlueprintDiagram = (typeof CARD_BLUEPRINT_DIAGRAMS)[number]
+
+/** 蓝图式牌面：制图网格、技术线稿、图号与规格。 */
+export interface CardBlueprintFace {
+  readonly layout: 'blueprint'
+  readonly title: string
+  readonly code: string
+  readonly spec?: string
+  readonly diagram?: CardBlueprintDiagram
+}
+
+/** 符文牌面的字符形状。 */
+export const CARD_RUNES = ['fehu', 'raidho', 'algiz', 'othala'] as const
+
+export type CardRune = (typeof CARD_RUNES)[number]
+
+/** 符文式牌面：石刻底、金线符文、底部三比一分割的说明区。 */
+export interface CardRuneFace {
+  readonly layout: 'rune'
+  readonly title: string
+  readonly keyword: string
+  readonly rune?: CardRune
+}
+
+/** 邮票牌面的中央图案。 */
+export const CARD_STAMP_EMBLEMS = ['ship', 'bird', 'crown', 'flower'] as const
+
+export type CardStampEmblem = (typeof CARD_STAMP_EMBLEMS)[number]
+
+/** 邮票式牌面：齿孔边缘、面值、肖像椭圆与邮戳波纹。 */
+export interface CardStampFace {
+  readonly layout: 'stamp'
+  readonly title: string
+  readonly value: string
+  readonly country: string
+  readonly emblem?: CardStampEmblem
+  readonly tone?: CardTone
+}
+
+export type CardFace =
+  | CardBrandFace
+  | CardCornerFace
+  | CardUnoFace
+  | CardGemFace
+  | CardTarotFace
+  | CardPosterFace
+  | CardTicketFace
+  | CardCreatureFace
+  | CardLandscapeFace
+  | CardBlueprintFace
+  | CardRuneFace
+  | CardStampFace
 
 export const CARD_SIZE_CLASS: Record<CardSize, string> = {
   sm: 'w-[4.5rem]',
@@ -126,6 +253,10 @@ export function cardFaceTitle(face: CardFace): string {
 
   if (face.layout === 'uno') {
     return face.title ?? `UNO · ${face.value}`
+  }
+
+  if (face.layout === 'brand') {
+    return face.title ?? '产品标志牌'
   }
 
   return face.title
