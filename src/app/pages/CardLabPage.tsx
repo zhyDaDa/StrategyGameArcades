@@ -3,16 +3,18 @@ import {
   CardDragArea,
   PlayingCard,
   PlayingCardSlot,
+  type CardBackLevel,
   type CardDropEvent,
   type CardFace,
 } from '@/components/game/PlayingCard'
 import { Button } from '@/components/ui/button'
 import {
   DEAL_HAND,
-  GEM_SAMPLE,
+  GEM_SAPPHIRE,
   HEART_SAMPLE,
   POKER_SAMPLE,
-  UNO_SAMPLE,
+  UNO_BLUE_5,
+  UNO_RED_7,
 } from './card-lab/card-lab-faces'
 
 const SLOT_IDS = ['battle', 'discard'] as const
@@ -22,13 +24,15 @@ type LabSlotId = (typeof SLOT_IDS)[number]
 interface LabCard {
   readonly id: string
   readonly face: CardFace
+  readonly backLevel?: CardBackLevel
 }
 
 const LAB_CARDS: readonly LabCard[] = [
   { id: 'poker-spade', face: POKER_SAMPLE },
   { id: 'poker-heart', face: HEART_SAMPLE },
-  { id: 'uno-red-7', face: UNO_SAMPLE },
-  { id: 'gem-sapphire', face: GEM_SAMPLE },
+  { id: 'uno-red-7', face: UNO_RED_7 },
+  { id: 'uno-blue-5', face: UNO_BLUE_5 },
+  { id: 'gem-sapphire', face: GEM_SAPPHIRE, backLevel: 3 },
 ]
 
 const HAND_CARDS: readonly LabCard[] = LAB_CARDS.filter((card) =>
@@ -56,6 +60,13 @@ const FAN_CLASS = [
   'rotate-3',
   '-translate-y-1 rotate-6',
 ] as const
+
+const BACK_SHOWCASE = [
+  { id: 'back-plain', level: 0, label: '普通牌背 · 无等级环' },
+  { id: 'back-level-1', level: 1, label: '一级发展卡 · 一环' },
+  { id: 'back-level-2', level: 2, label: '二级发展卡 · 二环' },
+  { id: 'back-level-3', level: 3, label: '三级发展卡 · 三环' },
+] as const satisfies readonly { id: string; level: CardBackLevel; label: string }[]
 
 function isLabSlotId(value: string): value is LabSlotId {
   return (SLOT_IDS as readonly string[]).includes(value)
@@ -135,8 +146,8 @@ export function CardLabPage() {
       <section className="flex flex-col gap-5">
         <SectionHeader
           eyebrow="FACES / 牌面"
-          title="角标、双角标与信息式排版"
-          description="扑克与 UNO 使用角标式牌面；左上分数、顶部色标、中央图案、右下费用的信息式牌面用于更复杂的桌游卡。"
+          title="角标、满版色块与宝石徽记"
+          description="扑克使用角标式牌面；UNO 用满版色块、对角白弧与中央纺锤；宝石牌整面染色，只保留白色分数与中央徽记。特殊牌不画内衬线。"
         />
         <div className="flex flex-wrap items-start justify-center gap-8 rounded-xl border bg-card p-8">
           {LAB_CARDS.map((card) => (
@@ -144,6 +155,7 @@ export function CardLabPage() {
               <PlayingCard
                 id={`preview-${card.id}`}
                 face={card.face}
+                backLevel={card.backLevel}
                 size="lg"
                 faceUp={faceUp}
                 onFlip={setFaceUp}
@@ -163,6 +175,28 @@ export function CardLabPage() {
 
       <section className="flex flex-col gap-5">
         <SectionHeader
+          eyebrow="BACK / 牌背"
+          title="四个经典花色与等级同心环"
+          description="四个花色正摆在牌背中央；成长牌在花色外叠加一圈到三圈同心圆表示等级，普通牌不带圆环。"
+        />
+        <div className="flex flex-wrap items-start justify-center gap-8 rounded-xl border bg-card p-8">
+          {BACK_SHOWCASE.map((item) => (
+            <div key={item.id} className="flex flex-col items-center gap-3">
+              <PlayingCard
+                id={item.id}
+                face={GEM_SAPPHIRE}
+                backLevel={item.level}
+                size="lg"
+                faceUp={false}
+              />
+              <span className="text-xs text-muted-foreground">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <SectionHeader
           eyebrow="DRAG / 拖放"
           title="把手牌拖进槽位"
           description="拖动时牌会抬起并轻微倾斜；槽位只对接受的牌亮起实线边框与暖色底。宝石牌不能进入出战区。"
@@ -178,6 +212,7 @@ export function CardLabPage() {
                   id={card.id}
                   layoutId={card.id}
                   face={card.face}
+                  backLevel={card.backLevel}
                   size="md"
                   faceUp={faceUp}
                   onFlip={setFaceUp}
@@ -208,6 +243,7 @@ export function CardLabPage() {
                       id={placedCard.id}
                       layoutId={placedCard.id}
                       face={placedCard.face}
+                      backLevel={placedCard.backLevel}
                       size="md"
                       faceUp={faceUp}
                       onFlip={setFaceUp}

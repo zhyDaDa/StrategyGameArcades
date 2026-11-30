@@ -4,11 +4,14 @@ import {
   CARD_TONE_SOFT,
   CARD_TONE_SURFACE,
   CARD_TONE_TEXT,
+  CARD_TONE_WASH,
   type CardCorner,
   type CardCornerFace,
   type CardFace,
+  type CardGemFace,
   type CardRichFace,
   type CardTone,
+  type CardUnoFace,
 } from './playing-card'
 
 const CORNER_POSITION: Record<CardCorner, string> = {
@@ -26,24 +29,29 @@ export interface PlayingCardFaceProps {
 /**
  * 单张牌面。只负责按 `CardFace` 排版，不感知游戏规则；
  * 字号使用容器查询单位，牌放大后所有信息会随之等比放大。
+ * 普通牌保留内衬线；UNO、宝石这类满版特殊牌不画内衬线。
  */
 export function PlayingCardFace({ face, className }: PlayingCardFaceProps) {
+  const framed = face.layout === 'corner' || face.layout === 'rich'
+
   return (
     <div
       className={cn(
-        'absolute inset-0 overflow-hidden rounded-[7%] border border-[var(--card-face-edge)] bg-[var(--card-face)] text-[var(--text-primary)]',
+        'absolute inset-0 overflow-hidden rounded-[7%] border-[1.5px] border-[var(--card-face-edge)] text-[var(--text-primary)]',
+        framed && 'bg-[var(--card-face)]',
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(150deg,color-mix(in_srgb,white_18%,transparent),transparent_42%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-[3.5%] rounded-[4%] border border-[color-mix(in_srgb,var(--card-face-edge)_55%,transparent)]"
-      />
-      {face.layout === 'corner' ? <CornerContent face={face} /> : <RichContent face={face} />}
+      {framed ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[3.5%] rounded-[4%] border border-[color-mix(in_srgb,var(--card-face-edge)_55%,transparent)]"
+        />
+      ) : null}
+      {face.layout === 'corner' ? <CornerContent face={face} /> : null}
+      {face.layout === 'rich' ? <RichContent face={face} /> : null}
+      {face.layout === 'uno' ? <UnoContent face={face} /> : null}
+      {face.layout === 'gem' ? <GemContent face={face} /> : null}
     </div>
   )
 }
@@ -84,6 +92,90 @@ function CornerContent({ face }: { readonly face: CardCornerFace }) {
         </span>
       )}
     </>
+  )
+}
+
+function UnoContent({ face }: { readonly face: CardUnoFace }) {
+  const tone = face.tone ?? 'primary'
+
+  return (
+    <div className={cn('absolute inset-0', CARD_TONE_SURFACE[tone])}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 140"
+        preserveAspectRatio="none"
+        className="absolute inset-0 size-full"
+      >
+        <path d="M0 0H52C39 15 17 32 0 42Z" fill="var(--card-uno-paper)" />
+        <path d="M100 140H48C61 125 83 108 100 98Z" fill="var(--card-uno-paper)" />
+        <path
+          d="M12 70C28 30 72 30 88 70C72 110 28 110 12 70Z"
+          fill="var(--card-uno-paper)"
+        />
+      </svg>
+
+      <span
+        className={cn(
+          'absolute top-[5%] left-[7%] text-[13cqw] leading-none font-black',
+          CARD_TONE_TEXT[tone],
+        )}
+      >
+        {face.value}
+      </span>
+      <span
+        className={cn(
+          'absolute right-[7%] bottom-[5%] rotate-180 text-[13cqw] leading-none font-black',
+          CARD_TONE_TEXT[tone],
+        )}
+      >
+        {face.value}
+      </span>
+      <span
+        className={cn(
+          'absolute inset-0 flex items-center justify-center text-[34cqw] leading-none font-black',
+          CARD_TONE_TEXT[tone],
+        )}
+      >
+        {face.value}
+      </span>
+    </div>
+  )
+}
+
+function GemContent({ face }: { readonly face: CardGemFace }) {
+  const tone = face.tone ?? 'blue'
+
+  return (
+    <div className={cn('absolute inset-0', CARD_TONE_WASH[tone])}>
+      {face.score === undefined ? null : (
+        <span className="absolute top-[4%] left-[7%] text-[17cqw] leading-none font-black text-white [text-shadow:0_0.2cqw_0.7cqw_color-mix(in_srgb,var(--card-gem-deep)_60%,transparent)]">
+          {face.score}
+        </span>
+      )}
+      <div className="absolute inset-0 flex items-center justify-center">
+        {face.emblem ?? <SapphireEmblem />}
+      </div>
+    </div>
+  )
+}
+
+function SapphireEmblem({ className }: { readonly className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      className={cn('aspect-square w-[56%]', className)}
+    >
+      <polygon points="50,4 80,24 94,52 66,96 34,96 6,52 20,24" fill="var(--card-gem-mid)" />
+      <polygon points="50,4 20,24 50,36 80,24" fill="var(--card-gem-light)" />
+      <polygon points="20,24 6,52 34,64 50,36" fill="var(--card-gem-mid)" />
+      <polygon points="80,24 94,52 66,64 50,36" fill="var(--card-gem-light)" />
+      <polygon points="50,36 34,64 66,64" fill="var(--card-gem-pale)" />
+      <polygon points="6,52 34,96 34,64" fill="var(--card-gem-deep)" />
+      <polygon points="94,52 66,96 66,64" fill="var(--card-gem-mid)" />
+      <polygon points="34,64 66,64 66,96 34,96" fill="var(--card-gem-deep)" />
+      <polygon points="50,10 35,24 50,31 65,24" fill="var(--card-gem-pale)" opacity="0.6" />
+    </svg>
   )
 }
 

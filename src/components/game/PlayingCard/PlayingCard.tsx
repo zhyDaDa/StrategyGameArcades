@@ -9,6 +9,7 @@ import { PlayingCardFace } from './PlayingCardFace'
 import {
   CARD_SIZE_CLASS,
   cardFaceTitle,
+  type CardBackLevel,
   type CardFace,
   type CardSize,
 } from './playing-card'
@@ -34,6 +35,8 @@ export interface PlayingCardProps {
   readonly face: CardFace
   readonly size?: CardSize
   readonly className?: string
+  /** 牌背等级，用于成长牌背面的同心圆环。 */
+  readonly backLevel?: CardBackLevel
   readonly faceUp?: boolean
   readonly defaultFaceUp?: boolean
   readonly flippable?: boolean
@@ -62,6 +65,7 @@ export function PlayingCard({
   face,
   size = 'md',
   className,
+  backLevel = 0,
   faceUp,
   defaultFaceUp = true,
   flippable = false,
@@ -332,7 +336,10 @@ export function PlayingCard({
               <PlayingCardFace face={face} />
             </div>
             <div className="absolute inset-0 rounded-[7%] [transform:rotateY(180deg)] [backface-visibility:hidden]">
-              <PlayingCardBack className={isSelected ? 'shadow-2xl' : 'shadow-md'} />
+              <PlayingCardBack
+                level={backLevel}
+                className={isSelected ? 'shadow-2xl' : 'shadow-md'}
+              />
             </div>
           </motion.div>
 
@@ -343,6 +350,7 @@ export function PlayingCard({
           open={inspectOpen}
           face={face}
           faceUp={resolvedFaceUp}
+          backLevel={backLevel}
           anchor={inspectAnchor}
         />
       </motion.div>

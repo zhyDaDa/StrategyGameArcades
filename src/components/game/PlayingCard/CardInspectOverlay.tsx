@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motionTokens } from '@/presentation/motion/tokens'
 import { PlayingCardBack } from './PlayingCardBack'
 import { PlayingCardFace } from './PlayingCardFace'
-import type { CardFace } from './playing-card'
+import { CARD_ASPECT_RATIO, type CardBackLevel, type CardFace } from './playing-card'
 
 const PREVIEW_MAX_WIDTH = 320
 const PREVIEW_VIEWPORT_MARGIN = 12
@@ -13,6 +13,7 @@ export interface CardInspectOverlayProps {
   readonly open: boolean
   readonly face: CardFace
   readonly faceUp: boolean
+  readonly backLevel?: CardBackLevel
   /** 触发预览的卡牌位置；用于把放大牌贴在它旁边。 */
   readonly anchor: DOMRect | null
 }
@@ -25,6 +26,7 @@ export function CardInspectOverlay({
   open,
   face,
   faceUp,
+  backLevel = 0,
   anchor,
 }: CardInspectOverlayProps) {
   const position = resolvePreviewPosition(anchor)
@@ -36,18 +38,26 @@ export function CardInspectOverlay({
           <motion.div
             aria-hidden="true"
             // 预览坐标随卡牌位置动态计算，无法用静态 Tailwind 类表达。
-            style={{ left: position.left, top: position.top, width: position.width }}
+            style={{
+              left: position.left,
+              top: position.top,
+              width: position.width,
+              height: position.height,
+            }}
             className="pointer-events-none fixed z-[90]"
             initial={{ opacity: 0, scale: 0.86, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 6 }}
             transition={motionTokens.transition.deal}
           >
-            <div className="@container relative aspect-[5/7] w-full">
+            <div className="@container relative size-full">
               {faceUp ? (
                 <PlayingCardFace face={face} className="rounded-[7%] shadow-2xl" />
               ) : (
-                <PlayingCardBack className="rounded-[7%] shadow-2xl" />
+                <PlayingCardBack
+                  level={backLevel}
+                  className="rounded-[7%] shadow-2xl"
+                />
               )}
             </div>
           </motion.div>
@@ -62,19 +72,22 @@ interface PreviewPosition {
   readonly left: number
   readonly top: number
   readonly width: number
+  readonly height: number
 }
 
 function resolvePreviewPosition(anchor: DOMRect | null): PreviewPosition {
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
   const width = Math.min(PREVIEW_MAX_WIDTH, viewportWidth * 0.78)
-  const height = width * 1.4
+  // 高度直接由统一宽高比算出，避免放大预览与常规卡牌出现比例漂移。
+  const height = width / CARD_ASPECT_RATIO
 
   if (anchor === null) {
     return {
       left: (viewportWidth - width) / 2,
       top: (viewportHeight - height) / 2,
       width,
+      height,
     }
   }
 
@@ -97,7 +110,7 @@ function resolvePreviewPosition(anchor: DOMRect | null): PreviewPosition {
     viewportHeight - height - PREVIEW_VIEWPORT_MARGIN,
   )
 
-  return { left, top, width }
+  return { left, top, width, height }
 }
 
 function clamp(value: number, min: number, max: number): number {

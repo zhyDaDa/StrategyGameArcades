@@ -22,29 +22,25 @@ export const HEART_SAMPLE: CardFace = {
   tone: 'primary',
 }
 
-export const UNO_SAMPLE: CardFace = {
-  layout: 'corner',
-  corners: {
-    topRight: { label: '7', tone: 'primary' },
-    bottomLeft: { label: '7', tone: 'primary' },
-  },
-  center: '7',
-  title: 'UNO · 红色 7',
+export const UNO_RED_7: CardFace = {
+  layout: 'uno',
+  value: '7',
   tone: 'primary',
+  title: 'UNO · 红色 7',
 }
 
-export const GEM_SAMPLE: CardFace = {
-  layout: 'rich',
-  title: '蓝宝石',
-  subtitle: '一级发展卡',
-  score: '0',
+export const UNO_BLUE_5: CardFace = {
+  layout: 'uno',
+  value: '5',
   tone: 'blue',
-  artTone: 'blue',
-  cost: [
-    { label: '3', tone: 'primary' },
-    { label: '2', tone: 'green' },
-    { label: '1', tone: 'secondary' },
-  ],
+  title: 'UNO · 蓝色 5',
+}
+
+export const GEM_SAPPHIRE: CardFace = {
+  layout: 'gem',
+  title: '蓝宝石',
+  score: '3',
+  tone: 'blue',
 }
 
 function suitFace(rank: string, suit: string, tone: CardTone): CardFace {
