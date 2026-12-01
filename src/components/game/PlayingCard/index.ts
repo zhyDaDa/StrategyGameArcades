@@ -2,7 +2,7 @@ export { CardDragArea } from './CardDragArea'
 export type { CardDragAreaProps } from './CardDragArea'
 export type { CardDropEvent } from './card-drag-context'
 export { PlayingCard } from './PlayingCard'
-export type { PlayingCardProps } from './PlayingCard'
+export type { CardDragEvent, PlayingCardProps } from './PlayingCard'
 export { PlayingCardFace } from './PlayingCardFace'
 export type { PlayingCardFaceProps } from './PlayingCardFace'
 export { PlayingCardSlot } from './PlayingCardSlot'
@@ -21,6 +21,9 @@ export {
   CARD_STAMP_EMBLEMS,
   CARD_TONES,
   CARD_TONE_WASH,
+  DAVINCI_TILE_COLORS,
+  DAVINCI_TILE_RING,
+  DAVINCI_TILE_SURFACE,
   cardFaceTitle,
   type CardBackLevel,
   type CardBlueprintDiagram,
@@ -31,6 +34,7 @@ export {
   type CardCornerMark,
   type CardCorners,
   type CardCreatureFace,
+  type CardDaVinciFace,
   type CardFace,
   type CardFaceLayout,
   type CardGemCut,
@@ -48,4 +52,5 @@ export {
   type CardTicketFace,
   type CardTone,
   type CardUnoFace,
+  type DaVinciTileColor,
 } from './playing-card'

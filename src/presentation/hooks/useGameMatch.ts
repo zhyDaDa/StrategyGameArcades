@@ -20,6 +20,11 @@ export interface UseGameMatchParams<S, A, O, E> {
   readonly session: GameSession<S, A, O, E>
   readonly players: ReadonlyMap<PlayerId, MatchPlayer<O, A>>
   readonly minimumThinkMs?: number
+  /**
+   * 轮到 bot 时的最短间隔（与 minimumThinkMs 取较大值，二者重叠而非叠加），
+   * 用于让上一回合的演出播完。每局在版本变化时调用一次，返回 0 表示不额外延长。
+   */
+  readonly botDelayMs?: (snapshot: Readonly<GameSessionSnapshot<S, E>>) => number
 }
 
 export interface UseGameMatchResult<S, E> {
@@ -41,7 +46,7 @@ export interface UseGameMatchResult<S, E> {
 export function useGameMatch<S, A, O, E>(
   params: UseGameMatchParams<S, A, O, E>,
 ): UseGameMatchResult<S, E> {
-  const { session, players, minimumThinkMs = pacingTokens.aiMinimumThinkMs } = params
+  const { session, players, minimumThinkMs = pacingTokens.aiMinimumThinkMs, botDelayMs } = params
   const snapshot = useGameSnapshot(session)
   const [error, setError] = useState<Error | null>(null)
   const [thinkingPlayerId, setThinkingPlayerId] = useState<PlayerId | null>(null)
@@ -51,6 +56,11 @@ export function useGameMatch<S, A, O, E>(
   useEffect(() => {
     playersRef.current = players
   }, [players])
+
+  const botDelayMsRef = useRef(botDelayMs)
+  useEffect(() => {
+    botDelayMsRef.current = botDelayMs
+  }, [botDelayMs])
 
   const clearError = useCallback(() => {
     setError(null)
@@ -106,8 +116,14 @@ export function useGameMatch<S, A, O, E>(
     const isBot = binding.role === 'bot'
     setThinkingPlayerId(isBot ? playerId : null)
 
+    const extraDelay =
+      isBot && botDelayMsRef.current !== undefined
+        ? botDelayMsRef.current(snapshot)
+        : 0
+    // 演出时间与思考时间重叠：只延长到两者中较长的那个，而不是依次等待。
+    const delayMs = Math.max(minimumThinkMs, extraDelay)
     const controller = isBot
-      ? withMinimumThinkTime(binding.controller, minimumThinkMs)
+      ? withMinimumThinkTime(binding.controller, delayMs)
       : binding.controller
 
     void runControllerTurn(session, controller, abort.signal)

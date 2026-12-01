@@ -5,6 +5,7 @@ import { AuthorLinks } from "@/components/home/AuthorLinks/AuthorLinks";
 import { HeroSection } from "@/components/home/HeroSection/HeroSection";
 import { BuildStamp } from "@/components/layout/BuildStamp/BuildStamp";
 import { ChessThumbnail } from "@/games/chess/ui/ChessThumbnail";
+import { DaVinciThumbnail } from "@/games/davinci-code/ui/DaVinciThumbnail";
 import { DotsAndBoxesThumbnail } from "@/games/dots-and-boxes/ui/DotsAndBoxesThumbnail";
 import { GoThumbnail } from "@/games/go/ui/GoThumbnail";
 import { GomokuThumbnail } from "@/games/gomoku/ui/GomokuThumbnail";
@@ -15,7 +16,7 @@ import { GAMES, type GameId } from "@/games/registry";
 import { Link } from "@/routers/Link";
 
 /** 首页每张卡片的静态局面图；游戏专属画面留在各自 games/<id>/ui。 */
-const GAME_ART: Record<GameId, () => ReactNode> = {
+const GAME_ART: Record<GameId, (state: { readonly hovered: boolean }) => ReactNode> = {
   gomoku: GomokuThumbnail,
   go: GoThumbnail,
   reversi: ReversiThumbnail,
@@ -23,6 +24,7 @@ const GAME_ART: Record<GameId, () => ReactNode> = {
   chess: ChessThumbnail,
   "dots-and-boxes": DotsAndBoxesThumbnail,
   "nested-tic-tac-toe": NestedTicTacToeThumbnail,
+  "davinci-code": DaVinciThumbnail,
 };
 
 const cardLinkClassName = [
@@ -85,11 +87,16 @@ export function HomePage() {
                 >
                   <GameCard
                     {...game.toCardData()}
-                    thumbnail={({ hovered }) => (
-                      <GameThumbnail hovered={hovered}>
-                        <Art />
-                      </GameThumbnail>
-                    )}
+                    surface={game.presentation === "cards" ? "cross" : "grid"}
+                    thumbnail={({ hovered }) =>
+                      game.presentation === "cards" ? (
+                        <Art hovered={hovered} />
+                      ) : (
+                        <GameThumbnail hovered={hovered}>
+                          <Art hovered={hovered} />
+                        </GameThumbnail>
+                      )
+                    }
                   />
                 </Link>
               );

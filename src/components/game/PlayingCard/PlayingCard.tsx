@@ -1,5 +1,5 @@
 import { MotionConfig, motion } from 'motion/react'
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { motionTokens } from '@/presentation/motion/tokens'
 import { cn } from '@/shared/utils/cn'
 import { useCardDragArea } from './card-drag-context'
@@ -30,6 +30,12 @@ type BracketCorner = keyof typeof BRACKET_CLASS
 
 const BRACKET_CORNERS = Object.keys(BRACKET_CLASS) as readonly BracketCorner[]
 
+/** 卡牌拖拽中的指针事件；point 为 Motion 提供的页面坐标。 */
+export interface CardDragEvent {
+  readonly cardId: string
+  readonly point: { readonly x: number; readonly y: number }
+}
+
 export interface PlayingCardProps {
   readonly id: string
   readonly face: CardFace
@@ -44,6 +50,8 @@ export interface PlayingCardProps {
   readonly selected?: boolean
   readonly onSelect?: (selected: boolean) => void
   readonly draggable?: boolean
+  /** 拖拽结束是否自带弹回原位；交给调用方接管落点动画时传 false。 */
+  readonly dragSnapToOrigin?: boolean
   readonly dealFrom?: {
     readonly x?: number
     readonly y?: number
@@ -52,6 +60,14 @@ export interface PlayingCardProps {
   readonly dealDelay?: number
   readonly inspectable?: boolean
   readonly ariaLabel?: string
+  /** 自定义牌背；不传则使用通用花色牌背。用于需要公开颜色或特殊记号的游戏。 */
+  readonly back?: ReactNode
+  /** 拖拽开始时的指针位置；用于在拖拽一开始就打开落点预览。 */
+  readonly onDragStart?: (event: CardDragEvent) => void
+  /** 拖拽过程中的指针移动，供自定义落点 / 插入预览使用。 */
+  readonly onDragMove?: (event: CardDragEvent) => void
+  /** 拖拽结束时的指针位置；调用方据此决定是否落牌。 */
+  readonly onDragRelease?: (event: CardDragEvent) => void
   /** 跨容器移动时与目标卡牌共用，交给 Motion 做位置过渡。 */
   readonly layoutId?: string
 }
@@ -73,10 +89,15 @@ export function PlayingCard({
   selected,
   onSelect,
   draggable = false,
+  dragSnapToOrigin = true,
   dealFrom,
   dealDelay = 0,
   inspectable = false,
   ariaLabel,
+  back,
+  onDragStart,
+  onDragMove,
+  onDragRelease,
   layoutId,
 }: PlayingCardProps) {
   const dragArea = useCardDragArea()
@@ -230,14 +251,14 @@ export function PlayingCard({
         layout={layoutId !== undefined}
         layoutId={layoutId}
         drag={draggable}
-        dragSnapToOrigin={draggable}
+        dragSnapToOrigin={draggable && dragSnapToOrigin}
         dragMomentum={false}
         dragElastic={0.08}
         initial={dealInitial}
         animate={dealAnimate}
         transition={dealTransition}
         whileDrag={draggable ? { zIndex: 60, scale: 1.06, rotate: 2 } : undefined}
-        onDragStart={() => {
+        onDragStart={(_event, info) => {
           clearInspectTimer()
           setInspectOpen(false)
           setDragging(true)
@@ -245,11 +266,13 @@ export function PlayingCard({
 
           if (draggable) {
             dragArea?.startDrag(id)
+            onDragStart?.({ cardId: id, point: info.point })
           }
         }}
         onDrag={(_event, info) => {
           if (draggable) {
             dragArea?.updateDrag(id, info.point)
+            onDragMove?.({ cardId: id, point: info.point })
           }
         }}
         onDragEnd={(_event, info) => {
@@ -257,6 +280,7 @@ export function PlayingCard({
 
           if (draggable) {
             dragArea?.endDrag(id, info.point)
+            onDragRelease?.({ cardId: id, point: info.point })
           }
 
           window.setTimeout(() => {
@@ -335,11 +359,18 @@ export function PlayingCard({
             >
               <PlayingCardFace face={face} />
             </div>
-            <div className="absolute inset-0 rounded-[7%] [transform:rotateY(180deg)] [backface-visibility:hidden]">
-              <PlayingCardBack
-                level={backLevel}
-                className={isSelected ? 'shadow-2xl' : 'shadow-md'}
-              />
+            <div
+              className={cn(
+                'absolute inset-0 rounded-[7%] [transform:rotateY(180deg)] [backface-visibility:hidden]',
+                back !== undefined && (isSelected ? 'shadow-2xl' : 'shadow-md'),
+              )}
+            >
+              {back ?? (
+                <PlayingCardBack
+                  level={backLevel}
+                  className={isSelected ? 'shadow-2xl' : 'shadow-md'}
+                />
+              )}
             </div>
           </motion.div>
 

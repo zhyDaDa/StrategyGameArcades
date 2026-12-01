@@ -97,7 +97,7 @@ export function SeatConfigTabs({ activeType, onChange }: SeatConfigTabsProps) {
           ].join(' ')}
           fill="none"
         >
-          <rect x="11" y="3" width="3" height="14" fill="var(--background)" />
+          <rect x="10" y="3" width="5" height="14" fill="var(--background)" />
           <path
             d="M 12 3 L 2 10 L 12 17"
             stroke="currentColor"

@@ -14,6 +14,7 @@ export const CARD_FACE_LAYOUTS = [
   'blueprint',
   'rune',
   'stamp',
+  'davinci',
 ] as const
 
 export type CardFaceLayout = (typeof CARD_FACE_LAYOUTS)[number]
@@ -192,6 +193,30 @@ export interface CardStampFace {
   readonly tone?: CardTone
 }
 
+/** 达芬奇密码式数字牌：黑 / 白实体牌面，中央大数字；鬼牌用一根横线表示。 */
+export const DAVINCI_TILE_COLORS = ['black', 'white'] as const
+
+export type DaVinciTileColor = (typeof DAVINCI_TILE_COLORS)[number]
+
+export interface CardDaVinciFace {
+  readonly layout: 'davinci'
+  readonly color: DaVinciTileColor
+  readonly rank: number | null
+  readonly title?: string
+}
+
+/** 黑 / 白实体牌的底色与墨色；牌面与牌背沿用同一套，保证背面公开的颜色与正面一致。 */
+export const DAVINCI_TILE_SURFACE: Record<DaVinciTileColor, string> = {
+  black: 'bg-[#23251f] text-[#f3eee0]',
+  white: 'bg-[#f3eee0] text-[#23251f]',
+}
+
+/** 牌面 / 牌背共用的内衬细框颜色。 */
+export const DAVINCI_TILE_RING: Record<DaVinciTileColor, string> = {
+  black: 'border-[color-mix(in_srgb,#f3eee0_26%,transparent)]',
+  white: 'border-[color-mix(in_srgb,#23251f_22%,transparent)]',
+}
+
 export type CardFace =
   | CardBrandFace
   | CardCornerFace
@@ -205,6 +230,7 @@ export type CardFace =
   | CardBlueprintFace
   | CardRuneFace
   | CardStampFace
+  | CardDaVinciFace
 
 export const CARD_SIZE_CLASS: Record<CardSize, string> = {
   sm: 'w-[4.5rem]',
@@ -257,6 +283,10 @@ export function cardFaceTitle(face: CardFace): string {
 
   if (face.layout === 'brand') {
     return face.title ?? '产品标志牌'
+  }
+
+  if (face.layout === 'davinci') {
+    return face.title ?? (face.rank === null ? `${face.color} 鬼牌` : `${face.color} ${face.rank}`)
   }
 
   return face.title

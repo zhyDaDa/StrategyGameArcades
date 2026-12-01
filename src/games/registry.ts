@@ -1,4 +1,5 @@
 import { chessGameModel } from '@/games/chess'
+import { davinciCodeGameModel } from '@/games/davinci-code'
 import { dotsAndBoxesGameModel } from '@/games/dots-and-boxes'
 import { goGameModel } from '@/games/go'
 import { gomokuGameModel } from '@/games/gomoku'
@@ -15,6 +16,7 @@ export const GAMES = [
   chessGameModel,
   dotsAndBoxesGameModel,
   nestedTicTacToeGameModel,
+  davinciCodeGameModel,
 ] as const
 
 export type GameId = (typeof GAMES)[number]['id']

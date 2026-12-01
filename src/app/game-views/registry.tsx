@@ -1,4 +1,5 @@
 import { ChessConfigView } from '@/games/chess/config/ChessConfigView'
+import { DaVinciConfigView } from '@/games/davinci-code/config/DaVinciConfigView'
 import { DotsAndBoxesConfigView } from '@/games/dots-and-boxes/config/DotsAndBoxesConfigView'
 import { GoConfigView } from '@/games/go/config/GoConfigView'
 import { GomokuConfigView } from '@/games/gomoku/config/GomokuConfigView'
@@ -7,6 +8,7 @@ import { ReversiConfigView } from '@/games/reversi/config/ReversiConfigView'
 import { XiangqiConfigView } from '@/games/xiangqi/config/XiangqiConfigView'
 import type { GameId } from '@/games/registry'
 import { ChessMatch } from './chess/ChessMatch'
+import { DaVinciMatch } from './davinci-code/DaVinciMatch'
 import { DotsAndBoxesMatch } from './dots-and-boxes/DotsAndBoxesMatch'
 import { GoMatch } from './go/GoMatch'
 import { GomokuMatch } from './gomoku/GomokuMatch'
@@ -61,5 +63,11 @@ export const GAME_VIEWS: Partial<Record<GameId, GameViewEntry>> = {
       <NestedTicTacToeConfigView header={header} onStart={(payload) => onStart(payload)} />
     ),
     Match: NestedTicTacToeMatch,
+  },
+  'davinci-code': {
+    Config: ({ header, onStart }) => (
+      <DaVinciConfigView header={header} onStart={(payload) => onStart(payload)} />
+    ),
+    Match: DaVinciMatch,
   },
 }
