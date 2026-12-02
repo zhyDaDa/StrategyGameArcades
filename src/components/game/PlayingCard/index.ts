@@ -1,6 +1,18 @@
 export { CardDragArea } from './CardDragArea'
 export type { CardDragAreaProps } from './CardDragArea'
 export type { CardDropEvent } from './card-drag-context'
+export { CardHand } from './CardHand/CardHand'
+export type {
+  CardHandDropSettle,
+  CardHandItem,
+  CardHandProps,
+} from './CardHand/CardHand'
+export {
+  captureHandGeometry,
+  resolveHandGapIndex,
+  resolveHandSettleOffset,
+} from './CardHand/card-hand-drag'
+export type { DragPoint, GapGeometry, GapSlot } from './CardHand/card-hand-drag'
 export { PlayingCard } from './PlayingCard'
 export type { CardDragEvent, PlayingCardProps } from './PlayingCard'
 export { PlayingCardFace } from './PlayingCardFace'

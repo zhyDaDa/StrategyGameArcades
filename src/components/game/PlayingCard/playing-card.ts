@@ -78,6 +78,8 @@ export interface CardUnoFace {
   readonly layout: 'uno'
   readonly value: string
   readonly color: UnoCardColor
+  /** 万能牌的牌角改用四色环记号，不再显示字母 W。 */
+  readonly wildMark?: boolean
   readonly title?: string
 }
 

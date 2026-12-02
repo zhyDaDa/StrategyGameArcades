@@ -3,6 +3,7 @@ import {
   PlayingCard,
   type CardDragEvent,
   type CardFace,
+  type CardHandItem,
   type CardSize,
 } from '@/components/game/PlayingCard'
 import { motionTokens } from '@/presentation/motion/tokens'
@@ -32,6 +33,57 @@ function faceOf(tile: DaVinciObservedTile): CardFace {
 
 /** 上一次猜牌里被点亮的牌：猜中 / 猜错 / 猜错的代价牌。 */
 export type DaVinciSpotlightTone = 'hit' | 'miss'
+
+export interface DaVinciHandCardOptions {
+  readonly selectable?: boolean
+  readonly selected?: boolean
+  readonly draggable?: boolean
+  readonly dragSnapToOrigin?: boolean
+  readonly layoutId?: string
+  readonly onSelect?: (tileId: string | null) => void
+  /** 已被看穿的牌压一块「门板」。 */
+  readonly burned?: boolean
+  /** 轻轻放大缩小，提示这张牌现在可以被点选。 */
+  readonly pulse?: boolean
+  readonly spotlight?: DaVinciSpotlightTone | null
+}
+
+/** 把观察到的牌映射成通用手牌条目；牌面、描边与门板仍由本游戏决定。 */
+// eslint-disable-next-line react-refresh/only-export-components -- 与独立牌共用同一套牌面 / 门板视觉
+export function toDaVinciHandCard(
+  tile: DaVinciObservedTile,
+  options: DaVinciHandCardOptions = {},
+): CardHandItem {
+  const faceUp = !tile.hidden
+  const burned = options.burned === true
+  const spotlight = options.spotlight ?? null
+  const overlay =
+    burned || spotlight !== null ? (
+      <>
+        {burned ? <BurnPanel /> : null}
+        {spotlight !== null ? <SpotlightFrame tone={spotlight} /> : null}
+      </>
+    ) : undefined
+
+  return {
+    id: tile.id,
+    face: faceOf(tile),
+    faceUp,
+    back: tile.color === null ? undefined : <DaVinciTileBack color={tile.color} />,
+    ariaLabel: tileLabel(tile),
+    inspectable: faceUp,
+    selected: options.selected === true,
+    onSelect:
+      options.selectable === true && options.onSelect !== undefined
+        ? (next) => options.onSelect?.(next ? tile.id : null)
+        : undefined,
+    draggable: options.draggable === true,
+    dragSnapToOrigin: options.dragSnapToOrigin,
+    layoutId: options.layoutId,
+    pulse: options.pulse === true,
+    overlay,
+  }
+}
 
 export interface DaVinciTileProps {
   readonly tile: DaVinciObservedTile

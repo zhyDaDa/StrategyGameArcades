@@ -8,6 +8,7 @@ export function toUnoCardFace(card: UnoCard): CardFace {
     layout: 'uno',
     value: unoCardGlyph(card),
     color: unoCardColor(card),
+    wildMark: card.type === 'wild',
     title: unoCardLabel(card),
   }
 }

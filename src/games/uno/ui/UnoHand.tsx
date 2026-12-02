@@ -1,14 +1,11 @@
-import { PlayingCard } from '@/components/game/PlayingCard'
+import { CardHand, type CardHandItem } from '@/components/game/PlayingCard'
 import { PlayerBadge } from '@/components/game/PlayerBadge/PlayerBadge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/shared/utils/cn'
 import type { UnoCard, UnoSeat } from '../domain/types'
 import { unoSeatPlayerMeta } from '../seat-meta'
 import { toUnoCardFace } from './uno-card-face'
 import { UnoTurnHighlight } from './UnoTurnHighlight'
 import { unoCardLabel, type UnoHandCardView } from './uno-view-model'
-
-const TILT_CLASSES = ['-rotate-2', '-rotate-1', 'rotate-0', 'rotate-1', 'rotate-2'] as const
 
 export interface UnoHandProps {
   readonly seat: UnoSeat
@@ -22,7 +19,7 @@ export interface UnoHandProps {
   readonly onDeclareUno: () => void
 }
 
-/** 我方手牌：可出的牌可点击，抽到的牌高亮；两张牌时亮出 UNO 按钮。 */
+/** 我方手牌：保持单行、按宽度自动重叠；可出的牌可点击，抽到的牌高亮。 */
 export function UnoHand({
   seat,
   label,
@@ -36,6 +33,16 @@ export function UnoHand({
 }: UnoHandProps) {
   const drawnView = hand.find((item) => item.drawn)
   const meta = unoSeatPlayerMeta(seat)
+
+  const cards: readonly CardHandItem[] = hand.map((item) => ({
+    id: item.card.id,
+    face: toUnoCardFace(item.card),
+    faceUp: true,
+    inspectable: true,
+    selected: item.drawn,
+    muted: viewerTurn && !item.playable && !item.drawn,
+    onSelect: item.playable ? () => onPlay(item.card) : undefined,
+  }))
 
   return (
     <section
@@ -76,32 +83,17 @@ export function UnoHand({
         </p>
       ) : null}
 
-      <div className="flex min-h-32 flex-wrap items-center justify-center gap-2 pt-2">
-        {hand.map((item, index) => (
-          <div
-            key={item.card.id}
-            className={cn(
-              'relative',
-              TILT_CLASSES[index % TILT_CLASSES.length],
-              viewerTurn && !item.playable && !item.drawn && 'opacity-50',
-            )}
-          >
-            <PlayingCard
-              id={item.card.id}
-              face={toUnoCardFace(item.card)}
-              size="md"
-              faceUp
-              inspectable
-              selected={item.drawn}
-              onSelect={item.playable ? () => onPlay(item.card) : undefined}
-              dealFrom={{ y: -120, rotate: -4 }}
-              dealDelay={Math.min(index, 7) * 0.035}
-            />
-          </div>
-        ))}
-        {hand.length === 0 ? (
-          <p className="text-sm text-muted-foreground">手牌已经出完。</p>
-        ) : null}
+      <div className="pt-2">
+        <CardHand
+          items={cards}
+          size="md"
+          neat={false}
+          dealFrom={{ y: -120, rotate: -4 }}
+          dealDelayStep={0.035}
+          empty={
+            <p className="py-6 text-center text-sm text-muted-foreground">手牌已经出完。</p>
+          }
+        />
       </div>
     </section>
   )

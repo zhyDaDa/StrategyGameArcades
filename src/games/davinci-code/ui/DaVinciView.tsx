@@ -1,6 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'motion/react'
-import type { CardDragEvent } from '@/components/game/PlayingCard'
+import {
+  captureHandGeometry,
+  resolveHandGapIndex,
+  resolveHandSettleOffset,
+  type CardDragEvent,
+  type DragPoint,
+  type GapGeometry,
+} from '@/components/game/PlayingCard'
 import { MessageBar } from '@/components/game/MessageBar/MessageBar'
 import { Button } from '@/components/ui/button'
 import type { DaVinciColor, DaVinciGuess, DaVinciObservedTile, DaVinciSeat } from '../domain/types'
@@ -12,13 +19,7 @@ import { DaVinciRow, type DaVinciDropSettle } from './DaVinciRow'
 import { DaVinciSetupPanel } from './DaVinciSetupPanel'
 import { DaVinciStatusPanel } from './DaVinciStatusPanel'
 import { DaVinciTile, type DaVinciSpotlightTone } from './DaVinciTile'
-import {
-  captureGapGeometry,
-  resolveGapIndex,
-  resolveNumberInsertIndex,
-  type DragPoint,
-  type GapGeometry,
-} from './davinci-drag'
+import { resolveNumberInsertIndex } from './davinci-drag'
 import { relativeLabel, type DaVinciViewModel } from './davinci-view-model'
 
 export interface DaVinciViewMessage {
@@ -136,34 +137,6 @@ export function DaVinciView(props: DaVinciViewProps) {
   }, [version])
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  /** 释放时卡片的实际位置与目标槽位中心之差，作为落定动画的起点。 */
-  function settleOffsetFor(
-    container: HTMLElement,
-    tileId: string,
-    targetIndex: number,
-    point: DragPoint,
-  ): { readonly dx: number; readonly dy: number } {
-    const geometry = dragGeometryRef.current
-    if (geometry === null) {
-      return { dx: 0, dy: 0 }
-    }
-
-    const card = Array.from(container.querySelectorAll<HTMLElement>('[data-card-id]')).find(
-      (element) => element.dataset.cardId === tileId,
-    )
-    const rect = card?.getBoundingClientRect()
-    const scrollX = window.scrollX
-    const scrollY = window.scrollY
-    const cardX = rect === undefined ? point.x : rect.left + rect.width / 2 + scrollX
-    const cardY = rect === undefined ? point.y : rect.top + rect.height / 2 + scrollY
-    const slot = geometry.slots[targetIndex]
-    const targetX = slot === undefined ? point.x : (slot.left + slot.right) / 2
-    const targetY =
-      slot === undefined ? point.y : (geometry.top + geometry.bottom) / 2
-
-    return { dx: cardX - targetX, dy: cardY - targetY }
-  }
-
   /**
    * 当前拖拽在这一排里的插入缝隙；数字牌固定为正确顺序的位置。
    * 牌行在拖拽中会收缩让位，落点一律以拖拽开始时冻结的「隐形容器」为准，
@@ -177,7 +150,7 @@ export function DaVinciView(props: DaVinciViewProps) {
 
     if (placeActive && cardId === pendingTileId && vm.pending !== null) {
       const tile = vm.pending.tile
-      const nearest = resolveGapIndex(geometry, point)
+      const nearest = resolveHandGapIndex(geometry, point)
       if (nearest === null) {
         return null
       }
@@ -185,7 +158,7 @@ export function DaVinciView(props: DaVinciViewProps) {
     }
 
     if (setupActive && jokerIds.has(cardId)) {
-      return resolveGapIndex(geometry, point)
+      return resolveHandGapIndex(geometry, point)
     }
 
     return null
@@ -197,7 +170,7 @@ export function DaVinciView(props: DaVinciViewProps) {
       return
     }
 
-    dragGeometryRef.current = captureGapGeometry(container)
+    dragGeometryRef.current = captureHandGeometry(container)
 
     if (setupActive && jokerIds.has(event.cardId)) {
       setDraggingTileId(event.cardId)
@@ -227,7 +200,16 @@ export function DaVinciView(props: DaVinciViewProps) {
         tileId: event.cardId,
         token: dropTokenRef.current,
         version,
-        settle: settleOffsetFor(container, event.cardId, targetIndex, event.point),
+        settle:
+          dragGeometryRef.current === null
+            ? null
+            : resolveHandSettleOffset(
+                container,
+                event.cardId,
+                dragGeometryRef.current,
+                targetIndex,
+                event.point,
+              ),
       }
       props.onPositionJoker(event.cardId, index)
       return

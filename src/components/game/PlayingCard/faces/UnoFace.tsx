@@ -28,9 +28,30 @@ const UNO_COLOR_INK_CLASS: Record<UnoCardColor, string> = {
 
 const WILD_QUADRANTS: readonly PlayerSeat[] = ['red', 'yellow', 'green', 'blue']
 
+/** 万能牌的四色椭圆记号：中央与牌角共用同一套设计。 */
+function WildEmblem({ className }: { readonly className: string }) {
+  return (
+    <div aria-hidden="true" className={`absolute overflow-hidden rounded-[50%] ${className}`}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full">
+        {WILD_QUADRANTS.map((seat, index) => (
+          <rect
+            key={seat}
+            x={index % 2 === 0 ? 0 : 50}
+            y={index < 2 ? 0 : 50}
+            width="50"
+            height="50"
+            fill={PLAYER_SEAT_META[seat].color}
+          />
+        ))}
+      </svg>
+    </div>
+  )
+}
+
 /**
  * UNO 牌面：满版色块 + 两张纸白弧面 + 中央斜向椭圆。
- * 数字与功能符号压在纸白区域上；万能牌把中央椭圆换成四色色环。
+ * 数字与功能符号压在纸白区域上；万能牌把中央椭圆换成四色色环，
+ * 牌角也使用同样的四色色环，避免用字母 W 表达「万能」。
  */
 export function UnoFace({ face }: { readonly face: CardUnoFace }) {
   const ink = UNO_COLOR_INK_CLASS[face.color]
@@ -60,35 +81,28 @@ export function UnoFace({ face }: { readonly face: CardUnoFace }) {
       </svg>
 
       {wild ? (
-        <div
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 h-[29%] w-[76%] -translate-x-1/2 -translate-y-1/2 rotate-[-42deg] overflow-hidden rounded-[50%]"
-        >
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full">
-            {WILD_QUADRANTS.map((seat, index) => (
-              <rect
-                key={seat}
-                x={index % 2 === 0 ? 0 : 50}
-                y={index < 2 ? 0 : 50}
-                width="50"
-                height="50"
-                fill={PLAYER_SEAT_META[seat].color}
-              />
-            ))}
-          </svg>
-        </div>
+        <WildEmblem className="top-1/2 left-1/2 h-[29%] w-[76%] -translate-x-1/2 -translate-y-1/2 rotate-[-42deg]" />
       ) : null}
 
-      <span
-        className={`absolute top-[5%] left-[7%] text-[13cqw] leading-none font-black ${ink}`}
-      >
-        {face.value}
-      </span>
-      <span
-        className={`absolute right-[7%] bottom-[5%] rotate-180 text-[13cqw] leading-none font-black ${ink}`}
-      >
-        {face.value}
-      </span>
+      {face.wildMark === true ? (
+        <>
+          <WildEmblem className="top-[6%] left-[5%] h-[12cqw] w-[23cqw] rotate-[-42deg]" />
+          <WildEmblem className="right-[5%] bottom-[6%] h-[12cqw] w-[23cqw] rotate-[138deg]" />
+        </>
+      ) : (
+        <>
+          <span
+            className={`absolute top-[5%] left-[7%] text-[13cqw] leading-none font-black ${ink}`}
+          >
+            {face.value}
+          </span>
+          <span
+            className={`absolute right-[7%] bottom-[5%] rotate-180 text-[13cqw] leading-none font-black ${ink}`}
+          >
+            {face.value}
+          </span>
+        </>
+      )}
       {wild ? null : (
         <span
           className={`absolute inset-0 flex items-center justify-center text-[34cqw] leading-none font-black ${ink}`}
