@@ -43,6 +43,8 @@ export interface PlayingCardProps {
   readonly className?: string
   /** 牌背等级，用于成长牌背面的同心圆环。 */
   readonly backLevel?: CardBackLevel
+  /** 灰色蒙版不透明度（0–1）：表达不可用 / 已消耗，牌本身保持完整轮廓。 */
+  readonly veil?: number
   readonly faceUp?: boolean
   readonly defaultFaceUp?: boolean
   readonly flippable?: boolean
@@ -82,6 +84,7 @@ export function PlayingCard({
   size = 'md',
   className,
   backLevel = 0,
+  veil,
   faceUp,
   defaultFaceUp = true,
   flippable = false,
@@ -374,6 +377,7 @@ export function PlayingCard({
             </div>
           </motion.div>
 
+          <CardVeil opacity={veil} />
           <SelectionFrame selected={isSelected} />
         </motion.div>
 
@@ -386,6 +390,19 @@ export function PlayingCard({
         />
       </motion.div>
     </MotionConfig>
+  )
+}
+
+/** 压在牌面上的灰色蒙版：只改变覆盖层的不透明度，不拖累牌与牌之间的重叠。 */
+function CardVeil({ opacity }: { readonly opacity: number | undefined }) {
+  return (
+    <motion.span
+      aria-hidden="true"
+      initial={false}
+      animate={{ opacity: opacity ?? 0 }}
+      transition={{ duration: motionTokens.duration.quick, ease: motionTokens.ease.out }}
+      className="pointer-events-none absolute inset-0 rounded-[7%] bg-[var(--text-primary)]"
+    />
   )
 }
 

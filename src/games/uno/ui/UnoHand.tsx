@@ -7,6 +7,9 @@ import { toUnoCardFace } from './uno-card-face'
 import { UnoTurnHighlight } from './UnoTurnHighlight'
 import { unoCardLabel, type UnoHandCardView } from './uno-view-model'
 
+/** 现在不能出的牌压一层灰色蒙版，而不是整张牌降透明度。 */
+const UNAVAILABLE_VEIL = 0.4
+
 export interface UnoHandProps {
   readonly seat: UnoSeat
   readonly label: string
@@ -40,7 +43,7 @@ export function UnoHand({
     faceUp: true,
     inspectable: true,
     selected: item.drawn,
-    muted: viewerTurn && !item.playable && !item.drawn,
+    veil: viewerTurn && !item.playable && !item.drawn ? UNAVAILABLE_VEIL : undefined,
     onSelect: item.playable ? () => onPlay(item.card) : undefined,
   }))
 

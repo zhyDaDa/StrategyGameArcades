@@ -37,8 +37,8 @@ export interface CardHandItem {
   readonly overlay?: ReactNode
   /** 轻轻缩放脉冲，提示这张牌现在可以被点选。 */
   readonly pulse?: boolean
-  /** 降低不透明度，表示当前不可用。 */
-  readonly muted?: boolean
+  /** 压在牌面上的灰色蒙版不透明度（0–1），表达不可用 / 已消耗。 */
+  readonly veil?: number
 }
 
 /** 一次落牌后，卡片从释放位置飞回槽位的起点偏移（页面坐标）。 */
@@ -187,7 +187,6 @@ export function CardHand({
                 className={cn(
                   'relative w-fit transition-transform duration-300 ease-out',
                   'hover:z-20',
-                  item.muted === true && 'opacity-50',
                   dragging && 'absolute top-0 left-0',
                 )}
               >
@@ -207,6 +206,7 @@ export function CardHand({
                     size={size}
                     faceUp={item.faceUp}
                     back={item.back}
+                    veil={item.veil}
                     ariaLabel={item.ariaLabel}
                     inspectable={item.inspectable}
                     selected={item.selected}

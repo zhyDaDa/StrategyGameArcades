@@ -70,6 +70,13 @@ const BACK_SHOWCASE = [
   { id: 'back-level-3', level: 3, label: '三级发展卡 · 三环' },
 ] as const satisfies readonly { id: string; level: CardBackLevel; label: string }[]
 
+const VEIL_SHOWCASE = [
+  { id: 'veil-available', face: UNO_RED_7, veil: 0, label: '可用 · 无蒙版' },
+  { id: 'veil-soft', face: POKER_SAMPLE, veil: 0.25, label: '提示 · 0.25' },
+  { id: 'veil-spent', face: GEM_SAPPHIRE, veil: 0.5, label: '不可用 · 0.50' },
+  { id: 'veil-locked', face: UNO_BLUE_5, veil: 0.75, label: '锁定 · 0.75' },
+] as const
+
 function isLabSlotId(value: string): value is LabSlotId {
   return (SLOT_IDS as readonly string[]).includes(value)
 }
@@ -294,6 +301,29 @@ export function CardLabPage() {
               重新发牌
             </Button>
           </div>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <SectionHeader
+          eyebrow="VEIL / 蒙版"
+          title="用灰色蒙版表达可用状态"
+          description="不可用时在牌面上压一层灰色蒙版，不透明度可以连续调节。牌本身保持完整轮廓，重叠时不会像整张降透明度那样透出底下的牌。"
+        />
+        <div className="flex flex-wrap items-start justify-center gap-8 rounded-xl border bg-card p-8">
+          {VEIL_SHOWCASE.map((item) => (
+            <div key={item.id} className="flex flex-col items-center gap-3">
+              <PlayingCard
+                id={item.id}
+                face={item.face}
+                size="lg"
+                faceUp
+                inspectable
+                veil={item.veil}
+              />
+              <span className="text-xs text-muted-foreground">{item.label}</span>
+            </div>
+          ))}
         </div>
       </section>
     </main>
