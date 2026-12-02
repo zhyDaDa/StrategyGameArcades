@@ -5,6 +5,7 @@ import { cn } from '@/shared/utils/cn'
 import type { UnoSeat } from '../domain/types'
 import { unoSeatPlayerMeta } from '../seat-meta'
 import { UnoCardBack } from './UnoCardBack'
+import { UnoTurnHighlight } from './UnoTurnHighlight'
 import type { UnoOpponentView } from './uno-view-model'
 
 const TILT_CLASSES = ['-rotate-3', '-rotate-1', 'rotate-0', 'rotate-1', 'rotate-3'] as const
@@ -36,11 +37,9 @@ export function UnoOpponents({ opponents, thinkingSeat }: UnoOpponentsProps) {
         return (
           <div
             key={opponent.seat}
-            className={cn(
-              'flex flex-col gap-3 rounded-xl border bg-card px-4 py-3',
-              opponent.isCurrent && 'border-primary ring-2 ring-primary/40',
-            )}
+            className="relative flex flex-col gap-3 rounded-xl border bg-card px-4 py-3"
           >
+            {opponent.isCurrent ? <UnoTurnHighlight /> : null}
             <div className="flex min-w-0 items-center gap-2">
               <PlayerBadge symbol={meta.symbol} color={meta.color} />
               <span className="truncate text-sm font-medium">{opponent.name}</span>

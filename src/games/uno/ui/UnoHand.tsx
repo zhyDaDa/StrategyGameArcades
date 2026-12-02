@@ -5,6 +5,7 @@ import { cn } from '@/shared/utils/cn'
 import type { UnoCard, UnoSeat } from '../domain/types'
 import { unoSeatPlayerMeta } from '../seat-meta'
 import { toUnoCardFace } from './uno-card-face'
+import { UnoTurnHighlight } from './UnoTurnHighlight'
 import { unoCardLabel, type UnoHandCardView } from './uno-view-model'
 
 const TILT_CLASSES = ['-rotate-2', '-rotate-1', 'rotate-0', 'rotate-1', 'rotate-2'] as const
@@ -39,11 +40,9 @@ export function UnoHand({
   return (
     <section
       aria-label={`${label} 的手牌`}
-      className={cn(
-        'flex flex-col gap-3 rounded-xl border bg-card px-4 py-5',
-        viewerTurn && 'border-primary ring-2 ring-primary/40',
-      )}
+      className="relative flex flex-col gap-3 rounded-xl border bg-card px-4 py-5"
     >
+      {viewerTurn ? <UnoTurnHighlight /> : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <PlayerBadge symbol={meta.symbol} color={meta.color} />
