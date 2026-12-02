@@ -94,7 +94,7 @@ function CrossGridPattern({ id }: { readonly id: string }) {
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full text-[var(--border-color)]"
+      className="pointer-events-none absolute inset-0 size-full text-(--border-color)"
     >
       <defs>
         <pattern id={id} width="22" height="22" patternUnits="userSpaceOnUse">
@@ -104,10 +104,8 @@ function CrossGridPattern({ id }: { readonly id: string }) {
             strokeLinecap="round"
             opacity="0.42"
           >
-            <line x1="4" y1="11" x2="8.6" y2="11" />
-            <line x1="13.4" y1="11" x2="18" y2="11" />
-            <line x1="11" y1="4" x2="11" y2="8.6" />
-            <line x1="11" y1="13.4" x2="11" y2="18" />
+            <line x1="6" y1="11" x2="16" y2="11" />
+            <line x1="11" y1="6" x2="11" y2="16" />
           </g>
         </pattern>
       </defs>
