@@ -14,6 +14,7 @@ import { HumanSeatForm } from './HumanSeatForm'
 import { LlmSeatForm } from './LlmSeatForm'
 import { LocalSeatForm } from './LocalSeatForm'
 import { SeatConfigTabs } from './SeatConfigTabs'
+import { ConfigTextField } from './ConfigField'
 
 export interface SeatConfigPanelProps<S extends string> {
   readonly seat: MatchSeatEntry<S>
@@ -85,6 +86,18 @@ export function SeatConfigPanel<S extends string>({
         <SeatConfigTabs activeType={activeType} onChange={changeType} />
 
         <div className="scroll-area min-h-0 min-w-0 overflow-y-auto py-6">
+          {activeType !== 'human' ? (
+            <div className="mb-6">
+              <ConfigTextField
+                label="玩家名称"
+                value={assignment.name ?? ''}
+                onChange={onNameChange}
+                placeholder={`例如：${seat.label}`}
+                maxLength={24}
+                hint="对局中显示的名称；留空则使用默认席位名。"
+              />
+            </div>
+          ) : null}
           <h3 className="mb-4 text-base font-semibold tracking-tight">
             {meta.label}
             <span className="ml-2 font-normal text-muted-foreground">{meta.description}</span>

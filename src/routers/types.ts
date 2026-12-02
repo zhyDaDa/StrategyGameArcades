@@ -31,8 +31,14 @@ export interface RouteTarget {
   readonly match: RouteMatch
   /** popstate 时 URL 已由浏览器更新，提交路由时不能再 pushState。 */
   readonly applyUrl: boolean
+  /** 用 replaceState 覆盖当前历史记录，避免重定向留下回退陷阱。 */
+  readonly replace: boolean
   /** 点击链接时立即开始加载；结果无论成败都 resolve，避免未处理 rejection。 */
   readonly loadResult: Promise<RouteLoadResult>
+}
+
+export interface NavigateOptions {
+  readonly replace?: boolean
 }
 
 /**
@@ -51,5 +57,5 @@ export interface RouterContextValue {
   readonly phase: NavigationPhase
   readonly pathname: string | null
   readonly match: RouteMatch | null
-  readonly navigate: (to: string) => void
+  readonly navigate: (to: string, options?: NavigateOptions) => void
 }

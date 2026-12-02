@@ -24,6 +24,8 @@ export {
   DAVINCI_TILE_COLORS,
   DAVINCI_TILE_RING,
   DAVINCI_TILE_SURFACE,
+  UNO_CARD_COLORS,
+  UNO_WILD_SURFACE,
   cardFaceTitle,
   type CardBackLevel,
   type CardBlueprintDiagram,
@@ -53,4 +55,5 @@ export {
   type CardTone,
   type CardUnoFace,
   type DaVinciTileColor,
+  type UnoCardColor,
 } from './playing-card'

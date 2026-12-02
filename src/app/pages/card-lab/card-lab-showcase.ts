@@ -58,10 +58,10 @@ export const CARD_SHOWCASE: readonly CardShowcaseRow[] = [
     name: '满版色块 · UNO',
     description: '整面高饱和色、对角白弧与中央斜向白椭圆；椭圆随牌面等比缩放。',
     items: [
-      { id: 'showcase-uno-7', face: { layout: 'uno', value: '7', tone: 'primary', title: 'UNO · 红色 7' }, caption: '红色 7' },
-      { id: 'showcase-uno-5', face: { layout: 'uno', value: '5', tone: 'blue', title: 'UNO · 蓝色 5' }, caption: '蓝色 5' },
-      { id: 'showcase-uno-2', face: { layout: 'uno', value: '2', tone: 'green', title: 'UNO · 绿色 2' }, caption: '绿色 2' },
-      { id: 'showcase-uno-9', face: { layout: 'uno', value: '9', tone: 'secondary', title: 'UNO · 橄榄色 9' }, caption: '橄榄色 9' },
+      { id: 'showcase-uno-7', face: { layout: 'uno', value: '7', color: 'red', title: 'UNO · 红色 7' }, caption: '红色 7' },
+      { id: 'showcase-uno-5', face: { layout: 'uno', value: '5', color: 'blue', title: 'UNO · 蓝色 5' }, caption: '蓝色 5' },
+      { id: 'showcase-uno-2', face: { layout: 'uno', value: '2', color: 'green', title: 'UNO · 绿色 2' }, caption: '绿色 2' },
+      { id: 'showcase-uno-9', face: { layout: 'uno', value: '9', color: 'yellow', title: 'UNO · 黄色 9' }, caption: '黄色 9' },
     ],
   },
   {

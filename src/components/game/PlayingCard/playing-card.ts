@@ -65,11 +65,19 @@ export interface CardBrandFace {
   readonly title?: string
 }
 
+/** UNO 牌面的四色 + 万能牌底色；四色直接复用统一玩家视觉语言。 */
+export const UNO_CARD_COLORS = ['red', 'yellow', 'green', 'blue', 'wild'] as const
+
+export type UnoCardColor = (typeof UNO_CARD_COLORS)[number]
+
+/** 万能牌底色；牌面与牌背共用这一组墨色。 */
+export const UNO_WILD_SURFACE = '#23251f'
+
 /** UNO 式牌面：满版色块、左上 / 右下白色弧面，中央为斜向白椭圆。 */
 export interface CardUnoFace {
   readonly layout: 'uno'
   readonly value: string
-  readonly tone?: CardTone
+  readonly color: UnoCardColor
   readonly title?: string
 }
 
@@ -278,7 +286,7 @@ export function cardFaceTitle(face: CardFace): string {
   }
 
   if (face.layout === 'uno') {
-    return face.title ?? `UNO · ${face.value}`
+    return face.title ?? `UNO · ${face.color} ${face.value}`
   }
 
   if (face.layout === 'brand') {

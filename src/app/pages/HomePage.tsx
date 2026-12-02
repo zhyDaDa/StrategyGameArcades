@@ -11,6 +11,7 @@ import { GoThumbnail } from "@/games/go/ui/GoThumbnail";
 import { GomokuThumbnail } from "@/games/gomoku/ui/GomokuThumbnail";
 import { NestedTicTacToeThumbnail } from "@/games/nested-tic-tac-toe/ui/NestedTicTacToeThumbnail";
 import { ReversiThumbnail } from "@/games/reversi/ui/ReversiThumbnail";
+import { UnoThumbnail } from "@/games/uno/ui/UnoThumbnail";
 import { XiangqiThumbnail } from "@/games/xiangqi/ui/XiangqiThumbnail";
 import { GAMES, type GameId } from "@/games/registry";
 import { Link } from "@/routers/Link";
@@ -25,6 +26,7 @@ const GAME_ART: Record<GameId, (state: { readonly hovered: boolean }) => ReactNo
   "dots-and-boxes": DotsAndBoxesThumbnail,
   "nested-tic-tac-toe": NestedTicTacToeThumbnail,
   "davinci-code": DaVinciThumbnail,
+  uno: UnoThumbnail,
 };
 
 const cardLinkClassName = [

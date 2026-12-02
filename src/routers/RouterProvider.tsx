@@ -7,6 +7,7 @@ import { ROUTE_PATHS, type RouteId } from './paths'
 import type {
   ActiveRoute,
   NavigationPhase,
+  NavigateOptions,
   RouteDefinition,
   RouteLayoutRenderer,
   RouteLoadResult,
@@ -68,7 +69,7 @@ export function RouterProvider({
   }, [])
 
   const resolveTarget = useCallback(
-    (href: string, applyUrl: boolean): RouteTarget => {
+    (href: string, applyUrl: boolean, replace = false): RouteTarget => {
       const url = new URL(href, window.location.origin)
       const pathname = normalizePathname(url.pathname)
       const match = matchRoute(routes, pathname) ?? {
@@ -82,6 +83,7 @@ export function RouterProvider({
         href: pathname + url.search + url.hash,
         match,
         applyUrl,
+        replace,
         loadResult: match.route.load().then(
           (page): RouteLoadResult => ({ ok: true, page }),
           (error): RouteLoadResult => ({ ok: false, error }),
@@ -138,7 +140,11 @@ export function RouterProvider({
     if (target === null) return
 
     if (target.applyUrl && target.href !== currentHref()) {
-      window.history.pushState(null, '', target.href)
+      if (target.replace) {
+        window.history.replaceState(null, '', target.href)
+      } else {
+        window.history.pushState(null, '', target.href)
+      }
     }
 
     window.scrollTo({ top: 0, left: 0 })
@@ -166,13 +172,13 @@ export function RouterProvider({
   }, [applyPhase])
 
   const navigate = useCallback(
-    (to: string) => {
+    (to: string, options?: NavigateOptions) => {
       if (!to.startsWith('/')) {
         throw new Error(`navigate() 只接受站内绝对路径：${to}`)
       }
       if (phaseRef.current !== 'idle') return
 
-      const target = resolveTarget(to, true)
+      const target = resolveTarget(to, true, options?.replace ?? false)
       if (target.pathname === activePathRef.current) return
 
       pendingRef.current = target

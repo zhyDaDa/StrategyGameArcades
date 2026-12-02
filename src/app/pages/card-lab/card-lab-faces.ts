@@ -25,14 +25,14 @@ export const HEART_SAMPLE: CardFace = {
 export const UNO_RED_7: CardFace = {
   layout: 'uno',
   value: '7',
-  tone: 'primary',
+  color: 'red',
   title: 'UNO · 红色 7',
 }
 
 export const UNO_BLUE_5: CardFace = {
   layout: 'uno',
   value: '5',
-  tone: 'blue',
+  color: 'blue',
   title: 'UNO · 蓝色 5',
 }
 

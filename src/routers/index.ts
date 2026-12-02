@@ -5,6 +5,7 @@ export { ROUTE_IDS, ROUTE_PATHS, gameConfigPath, gamePath, type RouteId } from '
 export type {
   ActiveRoute,
   LoadedRoutePage,
+  NavigateOptions,
   NavigationPhase,
   RouteDefinition,
   RouteLayoutRenderer,

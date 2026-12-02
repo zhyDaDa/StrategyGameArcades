@@ -6,7 +6,7 @@ import type { SeatAssignment, SeatType } from './types'
 export interface UseSeatSetupParams<S extends string> {
   /** 本局全部席位；多席位游戏可以一次管理所有颜色。 */
   readonly seatIds: readonly S[]
-  /** 默认的房主席位；未配置的席位一律默认交给人类。 */
+  /** 本机席位；默认交给人类，其余席位默认交给内置算法。 */
   readonly defaultYouSeat: S
   /** 当前启用的席位；人数变化时用它校正「你的席位」。 */
   readonly activeSeatIds?: readonly S[]
@@ -35,7 +35,12 @@ export function useSeatSetup<S extends string>({
   activeSeatIds = seatIds,
 }: UseSeatSetupParams<S>): UseSeatSetupResult<S> {
   const [seats, setSeats] = useState<readonly SeatAssignment<S>[]>(() =>
-    seatIds.map((id): SeatAssignment<S> => ({ id, type: 'human' })),
+    seatIds.map(
+      (id): SeatAssignment<S> =>
+        id === defaultYouSeat
+          ? { id, type: 'human' }
+          : { id, type: 'algorithm', ai: DEFAULT_AI_CONFIG_BY_TYPE.algorithm },
+    ),
   )
   const [preferredYouSeat, setPreferredYouSeat] = useState<S | null>(defaultYouSeat)
 
