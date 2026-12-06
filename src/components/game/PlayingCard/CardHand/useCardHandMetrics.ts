@@ -29,6 +29,9 @@ export function useCardHandMetrics(
     }
 
     function measure() {
+      if (node === null) {
+        return
+      }
       const style = window.getComputedStyle(node)
       const paddingLeft = Number.parseFloat(style.paddingLeft) || 0
       const paddingRight = Number.parseFloat(style.paddingRight) || 0

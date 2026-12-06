@@ -554,7 +554,7 @@ function applyPlay(
 
   let hands = setHand(state.hands, seat, handAfter)
   let drawPile = state.drawPile
-  let nextDiscardPile = discardPile
+  let nextDiscardPile: readonly UnoCard[] = discardPile
   let rngState = state.rngState
   let drawnCount = 0
 
