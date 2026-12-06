@@ -1,5 +1,6 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useCardInspectPreference } from '@/presentation/card-inspect'
 import { motionTokens } from '@/presentation/motion/tokens'
 import { cn } from '@/shared/utils/cn'
 import { useCardDragArea } from './card-drag-context'
@@ -14,7 +15,6 @@ import {
   type CardSize,
 } from './playing-card'
 
-const HOVER_INSPECT_DELAY = 520
 const PRESS_INSPECT_DELAY = 460
 const PRESS_MOVE_TOLERANCE = 10
 const SELECTED_LIFT = -10
@@ -104,6 +104,7 @@ export function PlayingCard({
   layoutId,
 }: PlayingCardProps) {
   const dragArea = useCardDragArea()
+  const inspectPreference = useCardInspectPreference()
   const rootRef = useRef<HTMLDivElement>(null)
   const [internalFaceUp, setInternalFaceUp] = useState(defaultFaceUp)
   const [inspectOpen, setInspectOpen] = useState(false)
@@ -136,17 +137,22 @@ export function PlayingCard({
     }
   }
 
+  function openInspect() {
+    clearInspectTimer()
+    const rect = rootRef.current?.getBoundingClientRect()
+
+    if (rect !== undefined) {
+      setInspectAnchor(rect)
+    }
+
+    setInspectOpen(true)
+  }
+
   function scheduleInspect(delay: number) {
     clearInspectTimer()
     inspectTimer.current = window.setTimeout(() => {
       inspectTimer.current = null
-      const rect = rootRef.current?.getBoundingClientRect()
-
-      if (rect !== undefined) {
-        setInspectAnchor(rect)
-      }
-
-      setInspectOpen(true)
+      openInspect()
     }, delay)
   }
 
@@ -178,11 +184,16 @@ export function PlayingCard({
   }
 
   function handlePointerEnter(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!inspectable || dragging || event.pointerType !== 'mouse') {
+    if (
+      !inspectable ||
+      dragging ||
+      inspectPreference.mode !== 'auto' ||
+      event.pointerType !== 'mouse'
+    ) {
       return
     }
 
-    scheduleInspect(HOVER_INSPECT_DELAY)
+    scheduleInspect(inspectPreference.hoverDelayMs)
   }
 
   function handlePointerLeave(event: ReactPointerEvent<HTMLDivElement>) {
@@ -292,6 +303,16 @@ export function PlayingCard({
         }}
         onClick={handleClick}
         onDoubleClick={(event) => {
+          if (inspectable && inspectPreference.mode === 'double-click') {
+            event.preventDefault()
+            if (inspectOpen) {
+              setInspectOpen(false)
+            } else {
+              openInspect()
+            }
+            return
+          }
+
           if (!flippable) {
             return
           }
